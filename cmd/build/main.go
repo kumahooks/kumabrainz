@@ -98,7 +98,7 @@ func buildDatabase(
 	coreArchivePath string,
 	derivedArchivePath string,
 ) (returnedError error) {
-	database, err := sqlite.OpenForBuild(databasePath)
+	database, err := sqlite.OpenWithWrite(databasePath)
 	if err != nil {
 		return fmt.Errorf("[build:buildDatabase] open database: %w", err)
 	}

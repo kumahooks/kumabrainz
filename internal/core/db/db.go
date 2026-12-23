@@ -21,3 +21,16 @@ func Open(driverName string, path string) (*sql.DB, dialect.Dialect, error) {
 
 	return database, sqlite.Dialect{}, nil
 }
+
+func OpenReadOnly(driverName string, path string) (*sql.DB, dialect.Dialect, error) {
+	if driverName != sqlite.DriverName {
+		return nil, nil, fmt.Errorf("[db:OpenReadOnly] unsupported driver %q", driverName)
+	}
+
+	database, err := sqlite.OpenReadOnly(path)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return database, sqlite.Dialect{}, nil
+}

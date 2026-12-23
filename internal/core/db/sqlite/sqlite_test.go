@@ -127,8 +127,39 @@ func TestTransaction_IsDBTXCompatible(t *testing.T) {
 	assertDBTX(t, transaction)
 }
 
-func TestOpenForBuildAppliesPragmas(t *testing.T) {
-	database, err := OpenForBuild(filepath.Join(t.TempDir(), "build.db"))
+func TestOpenReadOnly_RejectsWrites(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "readonly.db")
+
+	writer, err := OpenWithWrite(path)
+	if err != nil {
+		t.Fatalf("OpenWithWrite: %v", err)
+	}
+	if _, err := writer.Exec(`CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL)`); err != nil {
+		writer.Close()
+		t.Fatalf("create table: %v", err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("close writer: %v", err)
+	}
+
+	database, err := OpenReadOnly(path)
+	if err != nil {
+		t.Fatalf("OpenReadOnly: %v", err)
+	}
+	defer database.Close()
+
+	var count int
+	if err := database.QueryRow(`SELECT COUNT(*) FROM items`).Scan(&count); err != nil {
+		t.Fatalf("query items: %v", err)
+	}
+
+	if _, err := database.Exec(`INSERT INTO items (name) VALUES (?)`, "lain"); err == nil {
+		t.Fatal("insert item: got nil, want read-only error")
+	}
+}
+
+func TestOpenWithWriteAppliesPragmas(t *testing.T) {
+	database, err := OpenWithWrite(filepath.Join(t.TempDir(), "build.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

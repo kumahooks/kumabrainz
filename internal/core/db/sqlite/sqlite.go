@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"path/filepath"
 	"strings"
 
 	_ "modernc.org/sqlite"
@@ -23,9 +24,47 @@ func Open(path string) (*sql.DB, error) {
 	})
 }
 
-// OpenForBuild opens a fresh SQLite database configured for bulk construction.
-func OpenForBuild(path string) (*sql.DB, error) {
-	database, err := open(path, "sqlite:OpenForBuild", []string{
+// OpenReadOnly opens an existing SQLite database read-only.
+func OpenReadOnly(path string) (*sql.DB, error) {
+	if strings.TrimSpace(path) == "" {
+		return nil, fmt.Errorf("[sqlite:OpenReadOnly] path is required")
+	}
+
+	absolutePath, err := filepath.Abs(path)
+	if err != nil {
+		return nil, fmt.Errorf("[sqlite:OpenReadOnly] resolve path: %w", err)
+	}
+
+	databaseURL := url.URL{Scheme: "file", Path: absolutePath}
+	queryValues := databaseURL.Query()
+	queryValues.Set("mode", "ro")
+	queryValues.Set("immutable", "1")
+	queryValues.Set("_query_only", "1")
+	queryValues.Set("_busy_timeout", "5000")
+	databaseURL.RawQuery = queryValues.Encode()
+
+	database, err := sql.Open(DriverName, databaseURL.String())
+	if err != nil {
+		return nil, fmt.Errorf("[sqlite:OpenReadOnly] open: %w", err)
+	}
+
+	if err := database.Ping(); err != nil {
+		_ = database.Close()
+		return nil, fmt.Errorf("[sqlite:OpenReadOnly] ping: %w", err)
+	}
+
+	slog.Info(
+		"opened database read-only",
+		slog.String("caller", "sqlite:OpenReadOnly"),
+		slog.String("path", path),
+	)
+
+	return database, nil
+}
+
+// OpenWithWrite opens a fresh SQLite database configured for bulk construction.
+func OpenWithWrite(path string) (*sql.DB, error) {
+	database, err := open(path, "sqlite:OpenWithWrite", []string{
 		"journal_mode(OFF)",
 		"synchronous(OFF)",
 		"temp_store(FILE)",

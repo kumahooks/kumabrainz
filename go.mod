@@ -2,7 +2,11 @@ module kumabrainz
 
 go 1.27.0
 
-require modernc.org/sqlite v1.57.0
+require (
+	github.com/go-chi/chi/v5 v5.3.2
+	github.com/kelseyhightower/envconfig v1.4.0
+	modernc.org/sqlite v1.57.0
+)
 
 require (
 	github.com/dustin/go-humanize v1.0.1 // indirect
