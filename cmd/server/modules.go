@@ -8,6 +8,7 @@ import (
 	musicbrainzrepository "kumabrainz/internal/app/repositories/musicbrainz"
 	musicbrainzservice "kumabrainz/internal/app/services/musicbrainz"
 	"kumabrainz/internal/core/httpx"
+	"kumabrainz/internal/core/security"
 )
 
 type moduleBootstrap struct {
@@ -15,13 +16,15 @@ type moduleBootstrap struct {
 	routes     []httpx.RouteRegistrar
 }
 
-func buildModules(appDatabase *sql.DB) (moduleBootstrap, error) {
+func buildModules(appDatabase *sql.DB, token string) (moduleBootstrap, error) {
 	repository := musicbrainzrepository.NewRepository(appDatabase)
 	service := musicbrainzservice.NewService(repository)
 	handler := musicbrainz.NewHandler(service)
 
 	return moduleBootstrap{
-		middleware: []func(http.Handler) http.Handler{},
+		middleware: []func(http.Handler) http.Handler{
+			security.RequireToken(token),
+		},
 		routes: []httpx.RouteRegistrar{
 			musicbrainz.Routes(handler),
 		},

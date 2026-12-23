@@ -7,6 +7,7 @@ import (
 
 	"kumabrainz/internal/core/app"
 	"kumabrainz/internal/core/config"
+	"kumabrainz/internal/core/security"
 )
 
 func main() {
@@ -15,12 +16,17 @@ func main() {
 		log.Fatalf("[server:main] load config: %v", err)
 	}
 
+	token, err := security.LoadToken(configuration.Server.Auth.TokenFile)
+	if err != nil {
+		log.Fatalf("[server:main] load token: %v", err)
+	}
+
 	appDatabase, appDialect, err := openAppDatabase(configuration)
 	if err != nil {
 		log.Fatalf("[server:main] open database: %v", err)
 	}
 
-	modules, err := buildModules(appDatabase)
+	modules, err := buildModules(appDatabase, token)
 	if err != nil {
 		log.Fatalf("[server:main] build modules: %v", err)
 	}

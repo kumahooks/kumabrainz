@@ -29,6 +29,10 @@ type ServerConfig struct {
 		Path   string `default:"./kumabrainz.db"`
 	}
 
+	Auth struct {
+		TokenFile string `default:"token" split_words:"true"`
+	}
+
 	Logging struct {
 		Dir string `default:"./data/logs"`
 	} `envconfig:"LOG"`
@@ -55,6 +59,7 @@ func Load() (*Config, error) {
 // resolvePaths anchors relative paths to the executable directory so deployment is independent of the working directory.
 func (configuration *Config) resolvePaths() error {
 	needsExecutableDirectory := !filepath.IsAbs(configuration.Server.DB.Path) ||
+		!filepath.IsAbs(configuration.Server.Auth.TokenFile) ||
 		!filepath.IsAbs(configuration.Server.Logging.Dir)
 	if !needsExecutableDirectory {
 		return nil
@@ -67,6 +72,7 @@ func (configuration *Config) resolvePaths() error {
 	executableDirectory := filepath.Dir(executablePath)
 
 	configuration.Server.DB.Path = resolvePath(executableDirectory, configuration.Server.DB.Path)
+	configuration.Server.Auth.TokenFile = resolvePath(executableDirectory, configuration.Server.Auth.TokenFile)
 	configuration.Server.Logging.Dir = resolvePath(executableDirectory, configuration.Server.Logging.Dir)
 
 	return nil
@@ -100,6 +106,10 @@ func (configuration Config) Validate() error {
 
 	if strings.TrimSpace(configuration.Server.DB.Path) == "" {
 		return fmt.Errorf("[config:Validate] SERVER_DB_PATH is required")
+	}
+
+	if strings.TrimSpace(configuration.Server.Auth.TokenFile) == "" {
+		return fmt.Errorf("[config:Validate] SERVER_AUTH_TOKEN_FILE is required")
 	}
 
 	if strings.TrimSpace(configuration.Server.Logging.Dir) == "" {

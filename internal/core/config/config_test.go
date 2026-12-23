@@ -16,6 +16,7 @@ func validConfig() config.Config {
 	configuration.Server.MaxBodyBytes = 64 << 20
 	configuration.Server.DB.Driver = "sqlite"
 	configuration.Server.DB.Path = "./dist/kumabrainz.db"
+	configuration.Server.Auth.TokenFile = "./token"
 	configuration.Server.Logging.Dir = "./data/logs"
 
 	return configuration
@@ -29,6 +30,7 @@ func TestLoad_Defaults(t *testing.T) {
 		"SERVER_DEV",
 		"SERVER_DB_DRIVER",
 		"SERVER_DB_PATH",
+		"SERVER_AUTH_TOKEN_FILE",
 		"SERVER_LOG_DIR",
 	} {
 		original, existed := os.LookupEnv(key)
@@ -57,6 +59,7 @@ func TestLoad_Defaults(t *testing.T) {
 	}
 	executableDirectory := filepath.Dir(executablePath)
 	expectedDBPath := filepath.Join(executableDirectory, "kumabrainz.db")
+	expectedTokenPath := filepath.Join(executableDirectory, "token")
 	expectedLogDir := filepath.Join(executableDirectory, "data", "logs")
 
 	if configuration.Server.Host != "127.0.0.1" {
@@ -77,6 +80,9 @@ func TestLoad_Defaults(t *testing.T) {
 	if configuration.Server.DB.Path != expectedDBPath {
 		t.Fatalf("db path: got %q, want %q", configuration.Server.DB.Path, expectedDBPath)
 	}
+	if configuration.Server.Auth.TokenFile != expectedTokenPath {
+		t.Fatalf("token path: got %q, want %q", configuration.Server.Auth.TokenFile, expectedTokenPath)
+	}
 	if configuration.Server.Logging.Dir != expectedLogDir {
 		t.Fatalf("log dir: got %q, want %q", configuration.Server.Logging.Dir, expectedLogDir)
 	}
@@ -89,6 +95,7 @@ func TestLoad_ReadsServerEnvironment(t *testing.T) {
 	t.Setenv("SERVER_DEV", "false")
 	t.Setenv("SERVER_DB_DRIVER", "sqlite")
 	t.Setenv("SERVER_DB_PATH", "/tmp/kumabrainz.db")
+	t.Setenv("SERVER_AUTH_TOKEN_FILE", "/tmp/token")
 	t.Setenv("SERVER_LOG_DIR", "/tmp/kumabrainz-logs")
 
 	configuration, err := config.Load()
@@ -113,6 +120,9 @@ func TestLoad_ReadsServerEnvironment(t *testing.T) {
 	}
 	if configuration.Server.DB.Path != "/tmp/kumabrainz.db" {
 		t.Fatalf("db path: got %q, want %q", configuration.Server.DB.Path, "/tmp/kumabrainz.db")
+	}
+	if configuration.Server.Auth.TokenFile != "/tmp/token" {
+		t.Fatalf("token path: got %q, want %q", configuration.Server.Auth.TokenFile, "/tmp/token")
 	}
 	if configuration.Server.Logging.Dir != "/tmp/kumabrainz-logs" {
 		t.Fatalf("log dir: got %q, want %q", configuration.Server.Logging.Dir, "/tmp/kumabrainz-logs")
@@ -167,6 +177,13 @@ func TestValidate_InvalidConfig_Fails(t *testing.T) {
 				configuration.Server.DB.Path = ""
 			},
 			errorContains: "DB_PATH",
+		},
+		{
+			name: "empty token file",
+			mutate: func(configuration *config.Config) {
+				configuration.Server.Auth.TokenFile = ""
+			},
+			errorContains: "TOKEN_FILE",
 		},
 		{
 			name: "empty log dir",
