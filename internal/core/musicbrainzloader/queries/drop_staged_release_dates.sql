@@ -1,0 +1,1 @@
+DROP TABLE staged_release_dates

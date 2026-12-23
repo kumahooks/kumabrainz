@@ -1,0 +1,1 @@
+DROP INDEX build_media_id_idx

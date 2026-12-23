@@ -1,0 +1,5 @@
+CREATE TABLE tags (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    is_genre INTEGER NOT NULL
+);
