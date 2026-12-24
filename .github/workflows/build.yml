@@ -1,0 +1,63 @@
+name: Build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test (linux, amd64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Test
+        run: go test ./...
+
+  build:
+    name: Build (${{ matrix.goos }}, ${{ matrix.goarch }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            ext: ""
+          - goos: windows
+            goarch: amd64
+            ext: ".exe"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          mkdir -p dist
+          go build -trimpath -ldflags="-s -w" -o "dist/kumabrainz-build${{ matrix.ext }}" ./cmd/build
+          go build -trimpath -ldflags="-s -w" -o "dist/kumabrainz-server${{ matrix.ext }}" ./cmd/server
+
+      - name: Archive
+        run: tar -czf "kumabrainz-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz" -C dist .
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: kumabrainz (${{ matrix.goos }}, ${{ matrix.goarch }})
+          path: kumabrainz-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz
+          if-no-files-found: error
