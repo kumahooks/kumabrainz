@@ -62,8 +62,8 @@ func TestLoad_Defaults(t *testing.T) {
 	expectedTokenPath := filepath.Join(executableDirectory, "token")
 	expectedLogDir := filepath.Join(executableDirectory, "data", "logs")
 
-	if configuration.Server.Host != "127.0.0.1" {
-		t.Fatalf("host: got %q, want %q", configuration.Server.Host, "127.0.0.1")
+	if configuration.Server.Host != "0.0.0.0" {
+		t.Fatalf("host: got %q, want %q", configuration.Server.Host, "0.0.0.0")
 	}
 	if configuration.Server.Port != 20500 {
 		t.Fatalf("port: got %d, want %d", configuration.Server.Port, 20500)

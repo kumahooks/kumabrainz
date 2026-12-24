@@ -35,7 +35,13 @@ func OpenReadOnly(path string) (*sql.DB, error) {
 		return nil, fmt.Errorf("[sqlite:OpenReadOnly] resolve path: %w", err)
 	}
 
-	databaseURL := url.URL{Scheme: "file", Path: absolutePath}
+	// SQLite file URIs require forward slashes and a leading slash before a Windows drive letter.
+	uriPath := filepath.ToSlash(absolutePath)
+	if !strings.HasPrefix(uriPath, "/") {
+		uriPath = "/" + uriPath
+	}
+
+	databaseURL := url.URL{Scheme: "file", Path: uriPath}
 	queryValues := databaseURL.Query()
 	queryValues.Set("mode", "ro")
 	queryValues.Set("immutable", "1")

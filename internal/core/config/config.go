@@ -19,7 +19,7 @@ type Config struct {
 
 // ServerConfig holds kumabrainz server configuration.
 type ServerConfig struct {
-	Host         string `default:"127.0.0.1"`
+	Host         string `default:"0.0.0.0"`
 	Port         int    `default:"20500"`
 	MaxBodyBytes int64  `default:"67108864"  split_words:"true"`
 	Dev          bool   `default:"false"`
