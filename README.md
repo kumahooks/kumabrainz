@@ -1,7 +1,7 @@
 kumabrainz
 ============
 
-This is a personal mirror of MusicBrainz dataset, made to use in my personal music player [wired](https://github.com/kumahooks/wired).
+This is a personal mirror of MusicBrainz dataset, made to be used in my personal music player [wired](https://github.com/kumahooks/wired).
 
 Basically, from some dataset MusicBrainz kindly offers us to download, we convert it into a SQLite database and serve it from a subset of MusicBrainz's API over HTTP.
 
@@ -13,7 +13,7 @@ Dumps come from [here](https://data.metabrainz.org/pub/musicbrainz/data/fullexpo
 what is processed
 ============
 
-My usecase does not require absolutely everything MusicBrainz has to offer, which brings down our database to only 18gb. The server can be comfortably ran very well under 100 MB of memory, provided you have the 18gb of disk space. Having said that, I store the following values:
+My usecase does not require absolutely everything MusicBrainz has to offer, which brings down our database to only 18 GB. The server can be comfortably ran very well under 100 MB of memory, provided you have the 18 GB of disk space. Having said that, I store the following values:
 - Recording search by recording title, artist, and release title.
 - Recording lookup with title, artist credits, releases, genres, and tags.
 - Release lookup with title, date, artist credits, labels, media, tracks, genres, and tags.
